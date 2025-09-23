@@ -1,10 +1,10 @@
-// ===== Variabel Global =====
+//Variabel Global
 const books = [];
 const STORAGE_KEY = "BOOKSHELF_APPS";
 const RENDER_EVENT = "render-book";
 const SAVED_EVENT = "saved-book";
 
-// ===== Cek localStorage =====
+//Cek localStorage
 function isStorageExist() {
     if (typeof Storage === undefined) {
         alert("Browser tidak mendukung local storage");
@@ -13,7 +13,7 @@ function isStorageExist() {
     return true;
 }
 
-// ===== Generate ID & Buku Baru =====
+//Generate ID & Buku Baru
 function generateId() {
     return +new Date();
 }
@@ -22,7 +22,7 @@ function generateBookObject(id, title, author, year, isComplete) {
     return { id, title, author, year, isComplete };
 }
 
-// ===== Simpan & Load dari localStorage =====
+//Simpan & Load dari localStorage
 function saveData() {
     if (isStorageExist()) {
         const parsed = JSON.stringify(books);
@@ -42,7 +42,7 @@ function loadDataFromStorage() {
     document.dispatchEvent(new Event(RENDER_EVENT));
 }
 
-// ===== Cari Buku =====
+//Cari Buku
 function findBook(bookId) {
     return books.find((book) => book.id === bookId) || null;
 }
@@ -51,7 +51,7 @@ function findBookIndex(bookId) {
     return books.findIndex((book) => book.id === bookId);
 }
 
-// ===== Render Buku =====
+//Render Buku
 function makeBook(bookObject) {
     const { id, title, author, year, isComplete } = bookObject;
 
@@ -89,7 +89,8 @@ function makeBook(bookObject) {
 
     // Tombol Edit
     const editButton = document.createElement("button");
-    editButton.innerText = "Edit Buku";
+    editButton.setAttribute("data-testid", "bookItemEditButton");
+    editButton.innerText = "Edit buku";
     editButton.addEventListener("click", function () {
         openEditModal(bookObject);
     });
@@ -103,7 +104,7 @@ function makeBook(bookObject) {
     });
 
     const actionContainer = document.createElement("div");
-    actionContainer.classList.add("action");
+    actionContainer.classList.add("action", "book-actions");
     actionContainer.append(completeButton, editButton, deleteButton);
 
     container.append(actionContainer);
@@ -111,7 +112,7 @@ function makeBook(bookObject) {
     return container;
 }
 
-// ===== Tambah Buku =====
+//Tambah Buku
 function addBook() {
     const title = document.getElementById("bookFormTitle").value;
     const author = document.getElementById("bookFormAuthor").value;
@@ -132,7 +133,7 @@ function addBook() {
     saveData();
 }
 
-// ===== Hapus Buku =====
+//fungsi Hapus Buku
 function removeBook(bookId) {
     const bookTarget = findBookIndex(bookId);
     if (bookTarget === -1) return;
@@ -142,7 +143,7 @@ function removeBook(bookId) {
     saveData();
 }
 
-// ===== Pindah Rak =====
+//Pindah Rak 
 function toggleBookStatus(bookId) {
     const bookTarget = findBook(bookId);
     if (!bookTarget) return;
@@ -152,7 +153,20 @@ function toggleBookStatus(bookId) {
     saveData();
 }
 
-// ===== Modal Edit Buku =====
+//Update Teks Tombol Submit biar dinamis
+function updateSubmitButtonText() {
+    const checkbox = document.getElementById("bookFormIsComplete");
+    const submitButton = document.getElementById("bookFormSubmit");
+    const span = submitButton.querySelector("span");
+
+    if (checkbox.checked) {
+        span.innerText = "Selesai dibaca";
+    } else {
+        span.innerText = "Belum selesai dibaca";
+    }
+}
+
+//Modal Edit Buku
 const editModal = document.getElementById("editModal");
 const closeModalBtn = document.querySelector(".close");
 let editBookId = null;
@@ -196,14 +210,19 @@ document
         closeEditModal();
     });
 
-// ===== Event Listener Utama =====
+//Event Listener Utamanya
 document.addEventListener("DOMContentLoaded", function () {
     const submitForm = document.getElementById("bookForm");
     submitForm.addEventListener("submit", function (event) {
         event.preventDefault();
         addBook();
         submitForm.reset();
+        updateSubmitButtonText(); // Reset text setelah submit
     });
+
+    // Event listener untuk update teks tombol submit
+    const isCompleteCheckbox = document.getElementById("bookFormIsComplete");
+    isCompleteCheckbox.addEventListener("change", updateSubmitButtonText);
 
     const searchForm = document.getElementById("searchBook");
     searchForm.addEventListener("submit", function (event) {
@@ -234,7 +253,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
-// ===== Render Event =====
+//Render Event
 document.addEventListener(RENDER_EVENT, function () {
     const incompleteBookList = document.getElementById("incompleteBookList");
     const completeBookList = document.getElementById("completeBookList");
@@ -249,5 +268,6 @@ document.addEventListener(RENDER_EVENT, function () {
         } else {
             completeBookList.append(bookElement);
         }
+
     }
 });
